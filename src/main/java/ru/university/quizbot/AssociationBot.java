@@ -15,9 +15,6 @@ import ru.university.quizbot.session.UserSession;
 
 import java.util.List;
 
-/**
- * Главный класс бота — получает сообщения от Telegram и маршрутизирует их.
- */
 public class AssociationBot implements LongPollingSingleThreadUpdateConsumer {
 
     private final TelegramClient telegramClient;
@@ -30,9 +27,6 @@ public class AssociationBot implements LongPollingSingleThreadUpdateConsumer {
         System.out.println("🤖 AssociationBot инициализирован");
     }
 
-    /**
-     * Регистрирует список команд в меню Telegram (кнопка "/" в чате).
-     */
     private void registerCommands() {
         List<BotCommand> commands = List.of(
                 new BotCommand("start", "Начало работы и описание игры"),
@@ -53,7 +47,6 @@ public class AssociationBot implements LongPollingSingleThreadUpdateConsumer {
 
     @Override
     public void consume(Update update) {
-        // Обрабатываем только текстовые сообщения
         if (!update.hasMessage() || !update.getMessage().hasText()) {
             return;
         }
@@ -68,7 +61,6 @@ public class AssociationBot implements LongPollingSingleThreadUpdateConsumer {
         String response;
 
         try {
-            // Обработка команд
             switch (text.toLowerCase()) {
                 case "/start":
                     response = handleStart(userName);
@@ -103,7 +95,6 @@ public class AssociationBot implements LongPollingSingleThreadUpdateConsumer {
         }
     }
 
-    // ---- Обработчики команд ----
 
     private String handleStart(String userName) {
         return "👋 Привет, " + userName + "!\n\n" +
@@ -121,7 +112,6 @@ public class AssociationBot implements LongPollingSingleThreadUpdateConsumer {
     private String handleQuiz(UserSession session) {
         QuizGame game = session.getGame();
 
-        // Если игра уже идёт — предупреждаем
         if (game.isActive()) {
             return "🎮 Игра уже идёт!\n\n" +
                     "Текущее слово: *" + game.getCurrentWord() + "*\n" +
@@ -226,9 +216,6 @@ public class AssociationBot implements LongPollingSingleThreadUpdateConsumer {
                 return "🤔 Что-то пошло не так. Попробуй ещё раз.";
         }
     }
-
-    // ---- Вспомогательный метод отправки сообщений ----
-
     private void sendText(long chatId, String text) {
         SendMessage message = SendMessage.builder()
                 .chatId(chatId)

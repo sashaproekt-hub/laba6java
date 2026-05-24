@@ -2,27 +2,19 @@ package ru.university.quizbot.game;
 
 import java.util.*;
 
-/**
- * QuizGame — логика одной викторины (ассоциативная цепочка).
- * Ничего не знает о пользователях, статистике или Telegram.
- */
 public class QuizGame {
 
-    // Начальные слова для старта цепочки
+
     private static final List<String> STARTER_WORDS = Arrays.asList(
             "книга", "огонь", "вода", "небо", "лес",
             "город", "зима", "музыка", "время", "море",
             "свет", "сон", "путь", "дом", "слово"
     );
 
-    // HashMap: слово -> список возможных ассоциаций (для подсказок и проверки смысла)
-    // В данной игре принимаем любое слово, но используем для подсказок
     private final HashMap<String, List<String>> associationHints;
 
-    // Текущая цепочка слов в этой игре
     private final LinkedList<String> chain;
 
-    // Set для быстрой проверки уникальности слов в цепочке
     private final HashSet<String> usedWords;
 
     private boolean isActive;
@@ -36,10 +28,6 @@ public class QuizGame {
         this.associationHints = buildHints();
     }
 
-    /**
-     * Начинает новую игру — выбирает случайное стартовое слово.
-     * @return стартовое слово
-     */
     public String start() {
         chain.clear();
         usedWords.clear();
@@ -54,11 +42,6 @@ public class QuizGame {
         return startWord;
     }
 
-    /**
-     * Обрабатывает ответ пользователя.
-     * @param userWord слово, введённое пользователем
-     * @return результат хода
-     */
     public MoveResult processAnswer(String userWord) {
         if (!isActive) {
             return MoveResult.notStarted();
@@ -66,17 +49,14 @@ public class QuizGame {
 
         String normalized = userWord.trim().toLowerCase();
 
-        // Проверка: слово уже было в цепочке?
         if (usedWords.contains(normalized)) {
             return MoveResult.duplicate(userWord, chain);
         }
 
-        // Проверка: слово не пустое и состоит только из букв?
         if (!normalized.matches("[а-яёa-z]+")) {
             return MoveResult.invalidFormat();
         }
 
-        // Слово принято — добавляем в цепочку
         chain.add(userWord.trim());
         usedWords.add(normalized);
         score++;
@@ -84,9 +64,6 @@ public class QuizGame {
         return MoveResult.accepted(userWord.trim(), chain, score);
     }
 
-    /**
-     * Останавливает текущую игру.
-     */
     public void stop() {
         isActive = false;
     }
@@ -107,7 +84,6 @@ public class QuizGame {
         return new LinkedList<>(chain);
     }
 
-    // Строим HashMap с подсказками ассоциаций
     private HashMap<String, List<String>> buildHints() {
         HashMap<String, List<String>> hints = new HashMap<>();
         hints.put("книга", Arrays.asList("страница", "чтение", "знания", "библиотека", "автор"));
@@ -117,8 +93,6 @@ public class QuizGame {
         hints.put("лес", Arrays.asList("деревья", "грибы", "животные", "тишина", "охота"));
         return hints;
     }
-
-    // ---- Вспомогательный класс результата хода ----
 
     public static class MoveResult {
         public enum Type { ACCEPTED, DUPLICATE, INVALID_FORMAT, NOT_STARTED }

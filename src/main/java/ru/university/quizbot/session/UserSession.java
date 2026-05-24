@@ -2,15 +2,11 @@ package ru.university.quizbot.session;
 
 import ru.university.quizbot.game.QuizGame;
 
-/**
- * UserSession — связывает пользователя с его игрой и хранит персональную статистику.
- */
 public class UserSession {
 
     private final long chatId;
     private final QuizGame game;
 
-    // Общая статистика пользователя (накапливается между играми)
     private int totalGamesPlayed;
     private int totalWordsAccepted;
     private int bestScore;
@@ -23,9 +19,6 @@ public class UserSession {
         this.bestScore = 0;
     }
 
-    /**
-     * Завершает текущую игру и обновляет общую статистику.
-     */
     public void finishGame() {
         int sessionScore = game.getScore();
         if (sessionScore > 0) {
